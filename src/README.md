@@ -1,11 +1,12 @@
 # Mergington High School Activities API
 
-A super simple FastAPI application that allows students to view and sign up for extracurricular activities.
+A simple FastAPI application for viewing activities. Teacher credentials are
+required to register or unregister students.
 
 ## Features
 
 - View all available extracurricular activities
-- Sign up for activities
+- Teacher-only student registration and removal
 
 ## Getting Started
 
@@ -18,33 +19,27 @@ A super simple FastAPI application that allows students to view and sign up for 
 2. Run the application:
 
    ```
-   python app.py
+   ADMIN_USERNAME=teacher ADMIN_PASSWORD='replace-with-a-unique-secret' uvicorn src.app:app --reload
    ```
 
 3. Open your browser and go to:
+   - Activities page: http://localhost:8000
    - API documentation: http://localhost:8000/docs
    - Alternative documentation: http://localhost:8000/redoc
 
+Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the server environment before
+starting the app. Do not commit credentials to source control. Use HTTPS when
+deploying outside a trusted local development environment.
+
 ## API Endpoints
 
-| Method | Endpoint                                                          | Description                                                         |
-| ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
-| GET    | `/activities`                                                     | Get all activities with their details and current participant count |
-| POST   | `/activities/{activity_name}/signup?email=student@mergington.edu` | Sign up for an activity                                             |
+| Method | Endpoint                                                              | Description                                                         |
+| ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| GET    | `/activities`                                                         | Get all activities with their details and current participant count |
+| POST   | `/admin/login`                                                        | Verify teacher credentials                                          |
+| POST   | `/activities/{activity_name}/signup?email=student@mergington.edu`     | Teacher-only student registration                                   |
+| DELETE | `/activities/{activity_name}/unregister?email=student@mergington.edu` | Teacher-only student removal                                        |
 
 ## Data Model
 
-The application uses a simple data model with meaningful identifiers:
-
-1. **Activities** - Uses activity name as identifier:
-
-   - Description
-   - Schedule
-   - Maximum number of participants allowed
-   - List of student emails who are signed up
-
-2. **Students** - Uses email as identifier:
-   - Name
-   - Grade level
-
-All data is stored in memory, which means data will be reset when the server restarts.
+Activity data is stored in memory and resets when the server restarts.
